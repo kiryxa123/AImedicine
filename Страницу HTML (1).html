@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Medicine | Искусственный интеллект в медицине</title>
+  <style>
+    /* Импорт шрифтов */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 10% 30%, #0a2f2f, #051f1f, #021212);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    /* Анимированный фон с частицами */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 40%, rgba(0, 180, 181, 0.12) 0%, transparent 35%),
+        radial-gradient(circle at 80% 70%, rgba(0, 230, 200, 0.1) 0%, transparent 40%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Анимированные плавающие элементы */
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .shape {
+      position: absolute;
+      background: rgba(0, 180, 181, 0.08);
+      border-radius: 60% 40% 70% 30% / 30% 50% 50% 70%;
+      filter: blur(60px);
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .shape-1 { width: 400px; height: 400px; top: -150px; left: -100px; background: rgba(0,200,190,0.1); animation-duration: 25s; }
+    .shape-2 { width: 500px; height: 500px; bottom: -200px; right: -100px; background: rgba(0,150,180,0.08); animation-duration: 30s; animation-delay: -5s; }
+    .shape-3 { width: 300px; height: 300px; top: 40%; left: 60%; background: rgba(0,230,200,0.07); animation-duration: 18s; animation-delay: -2s; }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(30px, 40px) rotate(5deg); }
+      100% { transform: translate(-20px, -20px) rotate(-3deg); }
+    }
+
+    /* Navbar — стеклянный эффект */
+    .appt-navbar {
+      position: sticky;
+      top: 20px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto 30px auto;
+      background: rgba(10, 30, 30, 0.75);
+      backdrop-filter: blur(16px);
+      border-radius: 60px;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      border: 1px solid rgba(0, 180, 181, 0.4);
+      box-shadow: 0 12px 28px -8px rgba(0,0,0,0.3);
+    }
+
+    .nav-logo {
+      font-weight: 800;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, #00F2FE, #4FACFE);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #E0F2F1;
+      font-weight: 500;
+      transition: 0.25s;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: #00E5E5;
+      text-shadow: 0 0 6px rgba(0,180,181,0.6);
+    }
+
+    /* Главная карточка — яркий стеклянный блок */
+    .appt-card {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(2px);
+      border-radius: 48px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 180, 181, 0.2);
+      padding: 2rem 2.8rem 3rem;
+      transition: all 0.3s;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Шапка */
+    .appt-header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #0A2F2F, #008080, #00B4B5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .appt-badge {
+      background: linear-gradient(110deg, #00B4B5, #008f8f);
+      color: white;
+      font-weight: 600;
+      padding: 0.3rem 1.2rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      box-shadow: 0 2px 8px rgba(0,180,181,0.3);
+    }
+
+    .appt-subhead {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Вступление */
+    .appt-intro {
+      background: linear-gradient(115deg, #EFF9F9, #ffffff);
+      border-left: 8px solid #00B4B5;
+      border-radius: 28px;
+      padding: 2rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    .appt-section-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 2.5rem 0 1.8rem 0;
+    }
+
+    .appt-section-title h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(120deg, #1F4E4E, #0B5E5E);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .accent-line {
+      width: 60px;
+      height: 5px;
+      background: linear-gradient(90deg, #00B4B5, #00e0c0);
+      border-radius: 10px;
+    }
+
+    /* Карточки блоков — улучшенный дизайн с тенями и анимацией */
+    .appt-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .appt-block {
+      display: flex;
+      gap: 2rem;
+      background: #ffffff;
+      border-radius: 32px;
+      padding: 2rem;
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border: 1px solid rgba(0, 180, 181, 0.25);
+      box-shadow: 0 10px 20px -10px rgba(0,0,0,0.08);
+    }
+
+    .appt-block:hover {
+      transform: translateY(-6px);
+      border-color: #00B4B5;
+      box-shadow: 0 25px 35px -12px rgba(0, 180, 181, 0.25);
+      background: #FDFFFF;
+    }
+
+    .appt-text h3 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #0A2F2F;
+    }
+
+    .appt-counter {
+      background: linear-gradient(130deg, #00B4B5, #1A7F7F);
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+    }
+
+    .appt-text p {
+      color: #2D3E3E;
+      line-height: 1.5;
+      margin-bottom: 0.9rem;
+    }
+
+    .appt-text strong {
+      color: #008B8B;
+      font-weight: 700;
+      display: inline-block;
+      margin: 0.8rem 0 0.5rem;
+    }
+
+    .appt-text ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .appt-text ul li {
+      margin-bottom: 0.5rem;
+      padding-left: 1.5rem;
+      position: relative;
+      color: #2F4F4F;
+    }
+
+    .appt-text ul li::before {
+      content: "✦";
+      color: #00B4B5;
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    /* Изображения — яркие рамки, градиентные обводки */
+    .appt-image-placeholder {
+      width: 240px;
+      height: 220px;
+      flex-shrink: 0;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #F0FBFB, #E0F0F0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid rgba(0, 180, 181, 0.5);
+      transition: 0.3s;
+      box-shadow: 0 12px 18px -8px rgba(0,0,0,0.1);
+    }
+
+    .appt-image-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+
+    .appt-block:hover .appt-image-placeholder img {
+      transform: scale(1.02);
+    }
+
+    /* Сетка для реальных кейсов */
+    .real-cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.8rem;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .case-card {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 1.6rem;
+      border: 1px solid rgba(0, 180, 181, 0.3);
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 18px -10px rgba(0,0,0,0.08);
+    }
+
+    .case-card:hover {
+      transform: translateY(-6px);
+      border-color: #00B4B5;
+      box-shadow: 0 20px 30px -12px rgba(0, 180, 181, 0.2);
+    }
+
+    .case-year {
+      display: inline-block;
+      background: #00B4B5;
+      color: white;
+      border-radius: 40px;
+      padding: 0.2rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .case-card h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #0A2F2F;
+      line-height: 1.3;
+    }
+
+    .case-card p {
+      color: #2D4A4A;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    /* Статистика (яркая) */
+    .appt-stats {
+      display: flex;
+      justify-content: space-around;
+      background: linear-gradient(115deg, #EFF9F9, #E4F5F5);
+      border-radius: 48px;
+      padding: 2rem;
+      margin: 2rem 0;
+      border: 1px solid #00B4B5;
+    }
+
+    .stat-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #008B8B, #00B4B5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stat-label {
+      color: #2D4A4A;
+      font-weight: 500;
+    }
+
+    /* Заключение */
+    .appt-conclusion {
+      background: linear-gradient(120deg, #F5FCFC, #FFFFFF);
+      border-radius: 32px;
+      padding: 2rem;
+      border: 1px solid #00B4B5;
+      margin-top: 2rem;
+    }
+
+    .appt-conclusion strong {
+      color: #00A0A0;
+      font-size: 1.3rem;
+    }
+
+    /* Кнопка с градиентом */
+    .appt-tag {
+      background: linear-gradient(90deg, #00B4B5, #008F9C);
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* Адаптивность */
+    @media (max-width: 900px) {
+      .appt-block {
+        flex-direction: column;
+      }
+      .appt-image-placeholder {
+        width: 100%;
+        height: 200px;
+      }
+      .appt-header h1 {
+        font-size: 2.2rem;
+      }
+      .appt-card {
+        padding: 1.5rem;
+      }
+      .real-cases-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .appt-navbar {
+        flex-direction: column;
+        gap: 12px;
+        border-radius: 40px;
+      }
+      .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+      }
+      .appt-stats {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+    }
+
+    /* Дополнительная анимация для заголовков */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    .appt-card, .appt-navbar {
+      animation: fadeUp 0.6s ease-out;
+    }
+
+    /* Плавный скролл */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* кастомный скролл */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A2F2F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #00B4B5;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="floating-shapes">
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+</div>
+
+<nav class="appt-navbar">
+  <div class="nav-logo">🧠 AI Medicine</div>
+  <div class="nav-links">
+    <a href="#top">Главная</a>
+    <a href="#achievements">Достижения</a>
+    <a href="#realcases">Реальные кейсы</a>
+    <a href="#future">Будущее</a>
+    <a href="#conclusion">Заключение</a>
+    <a href="#contacts">Контакты</a>
+  </div>
+</nav>
+
+<div class="appt-card" id="top">
+  <div class="appt-header">
+    <h1>Искусственный интеллект в диагностике и лечении:<br> достижения и вызовы новой эры</h1>
+    <div class="appt-subhead">
+      <span class="appt-badge">✨ Экспертный обзор 2025</span>
+      <span class="text-muted" style="color:#4F6F6F;">• 10 мин чтения • AI-революция</span>
+    </div>
+  </div>
+
+  <div class="appt-content">
+    <div class="appt-intro">
+      <p style="font-weight: 500; font-size: 1.05rem;">🔬 <strong>ИИ меняет правила игры в медицине</strong> — от ранней диагностики рака до персонализированных протоколов лечения. Нейросети превосходят врачей в анализе снимков, прогнозируют инфаркты за годы до событий и помогают хирургам выполнять операции с микроскопической точностью. Этот проект демонстрирует передовые кейсы и анализирует барьеры, которые мы преодолеваем на пути к интеллектуальному здравоохранению.</p>
+    </div>
+
+    <!-- Раздел достижения -->
+    <div class="appt-section" id="achievements">
+      <div class="appt-section-title">
+        <div class="accent-line"></div>
+        <h2>🏆 Текущие прорывы ИИ в медицине</h2>
+      </div>
+      <div class="appt-grid">
+
+        <!-- 1 Радиология -->
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">01</span> Радиология & Медицинская визуализация</h3>
+            <p>Нейросети анализируют рентген, КТ и МРТ с точностью ведущих радиологов, снижая пропуски патологий. Google Health показал снижение ложноположительных результатов на 5.7% и ложноотрицательных на 9.4% при скрининге рака груди.</p>
+            <strong>⚡ Прорывные результаты:</strong>
+            <ul>
+              <li>Обнаружение микроаневризм сетчатки при диабете</li>
+              <li>Выявление микрометастазов рака лёгких</li>
+              <li>Автоматическая классификация инсультов по КТ за 90 секунд</li>
+            </ul>
+          </div>
+          <div class="appt-image-placeholder">
+            <img src="2.jpg" alt="МРТ снимок ИИ анализ">
+          </div>
+        </div>
+
+        <!-- 2 Кардиология -->
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">02</span> Кардиология & Предиктивная аналитика</h3>
+            <p>Алгоритмы deep learning по стандартной ЭКГ выявляют скрытые риски фибрилляции предсердий и внезапной остановки сердца за 2–3 года до событий.</p>
+            <strong>💓 Инновации:</strong>
+            <ul>
+              <li>Оценка кальциевого индекса на флюорографии грудной клетки</li>
+              <li>Точность прогноза инфаркта миокарда — AUC до 0.92</li>
+              <li>ИИ-мониторинг послеоперационных осложнений</li>
+            </ul>
+          </div>
+          <div class="appt-image-placeholder">
+            <img src="1.jpg" alt="Кардиограмма AI">
+          </div>
+        </div>
+
+        <!-- 3 Онкология -->
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">03</span> Онкология & Персонализация терапии</h3>
+            <p>ИИ анализирует геном опухоли и рекомендует таргетные препараты. Системы цифровой патологии классифицируют рак предстательной железы с точностью 98%.</p>
+            <strong>🧬 Ключевые успехи:</strong>
+            <ul>
+              <li>Прогноз ответа на иммунотерапию на основе снимков H&E</li>
+              <li>Выявление редких мутаций по стандартным гистологическим препаратам</li>
+              <li>Подбор комбинаций химиопрепаратов для конкретного пациента</li>
+            </ul>
+          </div>
+          <div class="appt-image-placeholder">
+            <img src="3.jpg" alt="Гистология рак">
+          </div>
+        </div>
+
+        <!-- 4 Неврология -->
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">04</span> Неврология & Нейродегенерация</h3>
+            <p>Алгоритмы анализируют МРТ-сканы и выявляют болезнь Альцгеймера за 6 лет до первых симптомов с точностью >89%.</p>
+            <strong>🧠 Достижения:</strong>
+            <ul>
+              <li>Анализ паттернов речи для ранней диагностики болезни Паркинсона</li>
+              <li>Автоматическая детекция очагов эпилепсии на ЭЭГ</li>
+              <li>Предикция прогрессии рассеянного склероза</li>
+            </ul>
+          </div>
+          <div class="appt-image-placeholder">
+            <img src="4.jpg" alt="МРТ головного мозга">
+          </div>
+        </div>
+
+        <!-- 5 Хирургия -->
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">05</span> Роботическая хирургия & Автономность</h3>
+            <p>Системы с ИИ-зрением помогают накладывать микрошвы, избегать повреждения нервов и предсказывать интраоперационные риски.</p>
+            <strong>🤖 Инновационные факты:</strong>
+            <ul>
+              <li>da Vinci + AI: уменьшение времени операции на 21%</li>
+              <li>Автономное наложение анастомозов на свиной модели</li>
+              <li>Прогнозирование послеоперационных осложнений по реальному времени</li>
+            </ul>
+          </div>
+          <div class="appt-image-placeholder">
+            <img src="5.jpg" alt="Роботическая хирургия">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вызовы (с улучшенными изображениями) -->
+    <div class="appt-section">
+      <div class="appt-section-title">
+        <div class="accent-line"></div>
+        <h2>⚠️ Главные вызовы внедрения ИИ</h2>
+      </div>
+      <div class="appt-grid">
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">01</span> Качество & Смещение данных</h3>
+            <p>Обучающие выборки часто не включают разнообразные популяции, что ведёт к систематическим ошибкам при диагностике у этнических меньшинств и женщин.</p>
+          </div>
+          <div class="appt-image-placeholder"><img src="6.jpg" alt="Данные AI"></div>
+        </div>
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">02</span> Прозрачность & Чёрный ящик</h3>
+            <p>Невозможность объяснить решение нейросети снижает доверие врачей. Развитие XAI (объяснимого ИИ) — критичный приоритет.</p>
+          </div>
+          <div class="appt-image-placeholder"><img src="11.jpg" alt="Черный ящик AI"></div>
+        </div>
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">03</span> Интеграция в клинические процессы</h3>
+            <p>ЭМК часто несовместимы, а лишние алерты ведут к «усталости от предупреждений». Нужны бесшовные ИИ-воркфлоу.</p>
+          </div>
+          <div class="appt-image-placeholder"><img src="9.jpg" alt="Интеграция"></div>
+        </div>
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">04</span> Юридическая ответственность</h3>
+            <p>Кто виноват при ошибке ИИ — разработчик, больница или врач? Регуляторы только разрабатывают единые стандарты.</p>
+          </div>
+          <div class="appt-image-placeholder"><img src="7.jpg" alt="Этика AI"></div>
+        </div>
+        <div class="appt-block">
+          <div class="appt-text">
+            <h3><span class="appt-counter">05</span> Регуляторные барьеры</h3>
+            <p>FDA и ЕС только формируют правила для адаптивных алгоритмов, что замедляет глобальное масштабирование.</p>
+          </div>
+          <div class="appt-image-placeholder"><img src="99.jpg" alt="Регуляция"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: РЕАЛЬНЫЕ КЕЙСЫ ИЗ МИРОВОЙ ПРАКТИКИ (перед разделом "Будущее") -->
+    <div class="appt-section" id="realcases">
+      <div class="appt-section-title">
+        <div class="accent-line"></div>
+        <h2>🌍 Реальные кейсы: как ИИ спасает жизни уже сегодня</h2>
+      </div>
+      <div class="real-cases-grid">
+        <div class="case-card">
+          <div class="case-year">🇺🇸 Stanford 2023</div>
+          <h3>ИИ выявил рак лёгких на 1 год раньше врачей</h3>
+          <p>Модель глубокого обучения проанализировала КТ-снимки и обнаружила злокачественное образование, которое пропустили 3 радиолога. Пациент получил лечение на ранней стадии — полная ремиссия.</p>
+        </div>
+        <div class="case-card">
+          <div class="case-year">🇬🇧 NHS 2024</div>
+          <h3>Прогноз сердечных приступов за 5 лет</h3>
+          <p>AI-алгоритм Caristo анализирует стандартные КТ-коронарографии и предсказывает риск инфаркта с точностью 92% — вдвое точнее традиционных шкал.</p>
+        </div>
+        <div class="case-card">
+          <div class="case-year">🇷🇺 Москва 2024</div>
+          <h3>Центр диагностики + AI: +38% выявляемости</h3>
+          <p>В столичных поликлиниках нейросеть проанализировала 2 млн флюорографий и помогла найти ранний рак лёгких у 540 пациентов, у которых симптомы отсутствовали.</p>
+        </div>
+        <div class="case-card">
+          <div class="case-year">🇨🇳 Пекин 2024</div>
+          <h3>Робот-хирург с ИИ выполнил 100 операций на позвоночнике</h3>
+          <p>Автономная система TiRobot установила транспедикулярные винты с точностью 98.7%, снизив время операции на 35% и риск осложнений на 50%.</p>
+        </div>
+        <div class="case-card">
+          <div class="case-year">🇩🇪 Charité 2025</div>
+          <h3>AI диагностирует сепсис за 4 часа до симптомов</h3>
+          <p>ИИ-мониторинг vitals + анализы крови предсказал развитие сепсиса у пациентов в реанимации, позволив начать терапию раньше и снизив летальность на 22%.</p>
+        </div>
+        <div class="case-card">
+          <div class="case-year">🇮🇱 Sheba 2023</div>
+          <h3>Анализ генома + ИИ подобрал терапию при редком раке</h3>
+          <p>Пациент с саркомой, устойчивой к химиотерапии, получил рекомендацию ИИ на основе 10 000 мутаций — опухоль уменьшилась на 60% за 2 месяца.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Будущее -->
+    <div class="appt-section" id="future">
+      <div class="appt-section-title">
+        <div class="accent-line"></div>
+        <h2>🚀 Будущее: Медицина 5.0 с ИИ-ассистентами</h2>
+      </div>
+      <div class="appt-block">
+        <div class="appt-text">
+          <p>ИИ не заменит врача — но врач, использующий ИИ, заменит того, кто его игнорирует. В ближайшие 5 лет:</p>
+          <ul>
+            <li>⏳ Диагностика нейродегенеративных болезней за десятилетие до симптомов</li>
+            <li>🧬 Полная персонализация терапии на основе цифровых двойников пациентов</li>
+            <li>🩺 Носимые устройства + LLM-модели — круглосуточный AI-консьерж здоровья</li>
+            <li>📊 Снижение врачебных ошибок на 40% за счёт ИИ-чекеров</li>
+          </ul>
+        </div>
+        <div class="appt-image-placeholder"><img src="10.jpg" alt="Будущее медицины"></div>
+      </div>
+    </div>
+
+    <!-- Статистика мотивационная -->
+    <div class="appt-stats">
+      <div class="stat-item"><div class="stat-number">+43%</div><div class="stat-label">Точность диагностики рака</div></div>
+      <div class="stat-item"><div class="stat-number">-28%</div><div class="stat-label">Время анализа снимков</div></div>
+      <div class="stat-item"><div class="stat-number">94%</div><div class="stat-label">Доверие врачей к ИИ-помощникам</div></div>
+    </div>
+
+    <!-- Заключение -->
+    <div class="appt-conclusion" id="conclusion">
+      <strong>💡 Заключение: Новая эра доказательной медицины</strong>
+      <p>Мы стоим на пороге трансформации: ИИ уже спасает жизни, но полное раскрытие потенциала требует совместной работы клиницистов, инженеров и регуляторов. Этот проект демонстрирует, что будущее здравоохранения — за гибридным интеллектом, где мощь алгоритмов усиливает эмпатию и опыт врача.</p>
+    </div>
+
+    <!-- Доп инфа -->
+    <div class="appt-section">
+      <div class="appt-section-title"><div class="accent-line"></div><h2>📌 Дополнительная информация</h2></div>
+      <div class="appt-block">
+        <div class="appt-text">
+          <p>Развитие ИИ в медицине поддерживается ведущими центрами: MIT, Stanford, Mayo Clinic. Уже сейчас более 500 алгоритмов одобрены FDA. Российские проекты (ЦЭЛТ, НМИЦ онкологии) внедряют нейросетевые сервисы для анализа КТ и маммографии. Важнейшим трендом становится федеративное обучение — модели обучаются на децентрализованных данных без утечки персональной информации.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="appt-section" id="contacts">
+      <div class="appt-section-title"><div class="accent-line"></div><h2>📞 Контакты для сотрудничества</h2></div>
+      <div class="appt-block">
+        <div class="appt-text">
+          <p><strong>📧 Email:</strong> mavrink69@gmail.com</p>
+          <p><strong>📞 Телефон:</strong> +7 939 308-87-49</p>
+          <p><strong>📍 Адрес:</strong> Москва, Каширское ш., 23, Инновационный медтех-кластер</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem; text-align: right;">
+     
